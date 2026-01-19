@@ -52,7 +52,7 @@
 static const char *TAG = "ESP_HIDH_DEMO";
 
 #if CONFIG_BT_HID_HOST_ENABLED
-static const char * remote_device_name = "YO";
+static const char * remote_device_name = "Xbox Wireless Controller";
 #endif // CONFIG_BT_HID_HOST_ENABLED
 
 static char *bda2str(uint8_t *bda, char *str, size_t size)
@@ -78,7 +78,6 @@ void hidh_callback(void *handler_args, esp_event_base_t base, int32_t id, void *
             const uint8_t *bda = esp_hidh_dev_bda_get(param->open.dev);
             if (bda) {
                 ESP_LOGI(TAG, ESP_BD_ADDR_STR " OPEN: %s", ESP_BD_ADDR_HEX(bda), esp_hidh_dev_name_get(param->open.dev));
-                esp_hidh_dev_dump(param->open.dev, stdout);
             }
         } else {
             ESP_LOGE(TAG, " OPEN failed!");
