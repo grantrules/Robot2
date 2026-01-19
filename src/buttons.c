@@ -1,6 +1,14 @@
 #include "buttons.h"
 #include <stdio.h>
 
+// Button event callback
+static button_callback_t button_callback = NULL;
+
+void button_set_callback(button_callback_t callback)
+{
+    button_callback = callback;
+}
+
 // Xbox Wireless Controller mapping
 static const button_map_t xbox_button_map[] = {
     // D-pad (value-based on byte 12)
@@ -58,6 +66,11 @@ void handle_button_input(const uint8_t *data, size_t length)
         if (current_state != button_states[i]) {
             printf("%s %s\n", xbox_button_map[i].name, current_state ? "pressed" : "unpressed");
             button_states[i] = current_state;
+            
+            // Call callback if registered
+            if (button_callback) {
+                button_callback(xbox_button_map[i].name, current_state);
+            }
         }
     }
 }

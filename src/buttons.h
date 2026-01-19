@@ -25,6 +25,12 @@ typedef struct {
     uint8_t byte_index2;       // Second byte for 16-bit values (analog only)
 } button_map_t;
 
+// Button event callback type
+typedef void (*button_callback_t)(const char *button_name, bool pressed);
+
+// Set callback for button events
+void button_set_callback(button_callback_t callback);
+
 // Handle button input from HID data
 void handle_button_input(const uint8_t *data, size_t length);
 

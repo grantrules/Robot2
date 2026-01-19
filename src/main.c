@@ -49,6 +49,7 @@
 #include "esp_hidh.h"
 #include "esp_hid_gap.h"
 #include "buttons.h"
+#include "robot_control.h"
 
 static const char *TAG = "ESP_HIDH_DEMO";
 
@@ -204,6 +205,11 @@ void app_main(void)
         ESP_ERROR_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
+    
+    // Initialize robot control (servos and button handling)
+    ESP_LOGI(TAG, "Initializing robot control...");
+    ESP_ERROR_CHECK( robot_control_init() );
+    
     ESP_ERROR_CHECK( ret );
     ESP_LOGI(TAG, "setting hid gap, mode:%d", HID_HOST_MODE);
     ESP_ERROR_CHECK( esp_hid_gap_init(HID_HOST_MODE) );
