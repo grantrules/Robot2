@@ -48,12 +48,17 @@
 
 #include "esp_hidh.h"
 #include "esp_hid_gap.h"
+#include "buttons.h"
 
 static const char *TAG = "ESP_HIDH_DEMO";
 
 #if CONFIG_BT_HID_HOST_ENABLED
 static const char * remote_device_name = "Xbox Wireless Controller";
 #endif // CONFIG_BT_HID_HOST_ENABLED
+
+// Buffer to track last input data
+static uint8_t last_input_data[64] = {0};
+static size_t last_input_length = 0;
 
 static char *bda2str(uint8_t *bda, char *str, size_t size)
 {
@@ -94,8 +99,25 @@ void hidh_callback(void *handler_args, esp_event_base_t base, int32_t id, void *
     case ESP_HIDH_INPUT_EVENT: {
         const uint8_t *bda = esp_hidh_dev_bda_get(param->input.dev);
         if (bda) {
-            ESP_LOGI(TAG, ESP_BD_ADDR_STR " INPUT: %8s, MAP: %2u, ID: %3u, Len: %d, Data:", ESP_BD_ADDR_HEX(bda), esp_hid_usage_str(param->input.usage), param->input.map_index, param->input.report_id, param->input.length);
-            ESP_LOG_BUFFER_HEX(TAG, param->input.data, param->input.length);
+            // Check if data has changed
+            bool data_changed = (param->input.length != last_input_length) || 
+                               (memcmp(param->input.data, last_input_data, param->input.length) != 0);
+            
+            if (data_changed) {
+                ESP_LOGI(TAG, ESP_BD_ADDR_STR " INPUT: %8s, MAP: %2u, ID: %3u, Len: %d, Data:", 
+                        ESP_BD_ADDR_HEX(bda), esp_hid_usage_str(param->input.usage), 
+                        param->input.map_index, param->input.report_id, param->input.length);
+                ESP_LOG_BUFFER_HEX(TAG, param->input.data, param->input.length);
+                
+                // Handle button input
+                handle_button_input(param->input.data, param->input.length);
+                
+                // Update last input buffer
+                if (param->input.length <= sizeof(last_input_data)) {
+                    memcpy(last_input_data, param->input.data, param->input.length);
+                    last_input_length = param->input.length;
+                }
+            }
         }
         break;
     }
